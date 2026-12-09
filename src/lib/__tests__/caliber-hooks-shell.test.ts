@@ -92,6 +92,15 @@ describe('caliber-check-sync.sh', () => {
     expect(status).toBe(0);
   });
 
+  it('finds the caliber hook under core.hooksPath (#261)', () => {
+    fs.mkdirSync(path.join(tmpDir, '.githooks'));
+    fs.writeFileSync(path.join(tmpDir, '.githooks', 'pre-commit'), '#!/bin/sh\ncaliber refresh\n');
+    spawnSync('git', ['config', 'core.hooksPath', '.githooks'], { cwd: tmpDir });
+    const { status, stdout } = runScript(tmpDir, { CLAUDE_PROJECT_DIR: tmpDir });
+    expect(status).toBe(0);
+    expect(stdout).not.toContain('"decision":"block"');
+  });
+
   it('outputs block decision when caliber is not set up and flag is not set', () => {
     const { stdout } = runScript(tmpDir, { CLAUDE_PROJECT_DIR: tmpDir });
     expect(stdout).toContain('"decision":"block"');

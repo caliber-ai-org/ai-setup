@@ -1,6 +1,6 @@
 import { existsSync, readdirSync } from 'fs';
 import { execSync } from 'child_process';
-import { join } from 'path';
+import { join, resolve } from 'path';
 import type { Check } from '../index.js';
 import {
   POINTS_HOOKS,
@@ -16,14 +16,14 @@ import { configContentSuggestsPinnedModel } from '../model-pinning.js';
 
 function hasPreCommitHook(dir: string): boolean {
   try {
-    const gitDir = execSync('git rev-parse --git-dir', {
+    // --git-path honours core.hooksPath and worktrees; its output is relative to `dir`.
+    const hookPath = execSync('git rev-parse --git-path hooks/pre-commit', {
       cwd: dir,
       encoding: 'utf-8',
       stdio: ['pipe', 'pipe', 'pipe'],
       windowsHide: true,
     }).trim();
-    const hookPath = join(gitDir, 'hooks', 'pre-commit');
-    const content = readFileOrNull(hookPath);
+    const content = readFileOrNull(resolve(dir, hookPath));
     return content ? content.includes('caliber') : false;
   } catch {
     return false;

@@ -49,7 +49,7 @@ function getPreCommitBlock(
 
 First, check if the pre-commit hook is already installed:
 \`\`\`bash
-grep -q "caliber" .git/hooks/pre-commit 2>/dev/null && echo "hook-active" || echo "no-hook"
+grep -q caliber "$(git rev-parse --git-path hooks/pre-commit)" 2>/dev/null && echo "hook-active" || echo "no-hook"
 \`\`\`
 
 - If **hook-active**: the hook handles sync automatically — just commit normally. Tell the user: "Caliber will sync your agent configs automatically via the pre-commit hook."
@@ -76,7 +76,7 @@ description: Run Caliber sync before git commits to keep agent configs up to dat
 alwaysApply: true
 ---
 Before every git commit, check if the Caliber pre-commit hook is installed:
-Run: \`grep -q "caliber" .git/hooks/pre-commit 2>/dev/null && echo "hook-active" || echo "no-hook"\`
+Run: \`grep -q caliber "$(git rev-parse --git-path hooks/pre-commit)" 2>/dev/null && echo "hook-active" || echo "no-hook"\`
 
 If hook-active: just commit normally — Caliber syncs automatically via the hook. Tell the user: "Caliber will sync your agent configs automatically."
 If no-hook: run \`${bin} refresh && git add ${docPaths} 2>/dev/null\` before committing, and tell the user what was updated.
@@ -313,7 +313,7 @@ alwaysApply: true
 IMPORTANT: At the start of each session, before responding to the user's first message, run this check:
 
 \`\`\`bash
-grep -q "caliber" .git/hooks/pre-commit 2>/dev/null && echo "SYNCED" || echo "NOT_SYNCED"
+grep -q caliber "$(git rev-parse --git-path hooks/pre-commit)" 2>/dev/null && echo "SYNCED" || echo "NOT_SYNCED"
 \`\`\`
 
 If SYNCED: proceed normally.
