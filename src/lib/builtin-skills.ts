@@ -184,7 +184,7 @@ command -v caliber >/dev/null 2>&1 && caliber --version || echo "NOT_INSTALLED"
 ### Step 2: Check if pre-commit hook is installed
 
 \`\`\`bash
-grep -q "caliber" .git/hooks/pre-commit 2>/dev/null && echo "HOOK_ACTIVE" || echo "NO_HOOK"
+grep -q caliber "$(git rev-parse --git-path hooks/pre-commit)" 2>/dev/null && echo "HOOK_ACTIVE" || echo "NO_HOOK"
 \`\`\`
 
 - If HOOK_ACTIVE → Tell the user: "Pre-commit hook is active — configs sync on every commit." Move to Step 3.

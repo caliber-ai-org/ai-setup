@@ -50,7 +50,7 @@ describe('pre-commit hook generation', () => {
         if (typeof cmd === 'string' && (cmd.includes('which') || cmd.includes('where'))) {
           throw new Error('not found');
         }
-        return `${gitDir}\n`;
+        return `${path.join(gitDir, 'hooks')}\n`;
       });
 
       const origCwd = process.cwd();
@@ -91,7 +91,7 @@ describe('pre-commit hook generation', () => {
         if (typeof cmd === 'string' && (cmd.includes('which npx') || cmd.includes('where npx'))) {
           return '/opt/homebrew/bin/npx\n';
         }
-        return `${gitDir}\n`;
+        return `${path.join(gitDir, 'hooks')}\n`;
       });
 
       const origCwd = process.cwd();
@@ -189,7 +189,7 @@ describe('pre-commit hook generation', () => {
           return WIN_NODE + '\n';
         }
         if (typeof cmd === 'string' && cmd.includes('rev-parse')) {
-          return `${gitDir}\n`;
+          return `${path.join(gitDir, 'hooks')}\n`;
         }
         return '';
       });
@@ -244,7 +244,7 @@ describe('pre-commit hook generation', () => {
           return WIN_NODE + '\n';
         }
         if (typeof cmd === 'string' && cmd.includes('rev-parse')) {
-          return `${gitDir}\n`;
+          return `${path.join(gitDir, 'hooks')}\n`;
         }
         return '';
       });
@@ -299,7 +299,7 @@ describe('pre-commit hook generation', () => {
           throw new Error('not found');
         }
         if (typeof cmd === 'string' && cmd.includes('rev-parse')) {
-          return `${gitDir}\n`;
+          return `${path.join(gitDir, 'hooks')}\n`;
         }
         return '';
       });
@@ -347,7 +347,7 @@ describe('pre-commit hook generation', () => {
           return '/usr/local/bin/caliber.cmd\n';
         }
         if (typeof cmd === 'string' && cmd.includes('rev-parse')) {
-          return `${gitDir}\n`;
+          return `${path.join(gitDir, 'hooks')}\n`;
         }
         return '';
       });
@@ -386,7 +386,7 @@ describe('pre-commit hook generation', () => {
           return '/usr/local/bin/caliber\n';
         }
         if (typeof cmd === 'string' && cmd.includes('rev-parse')) {
-          return '.git\n';
+          return '.git/hooks\n';
         }
         return '';
       });
@@ -410,7 +410,7 @@ describe('pre-commit hook generation', () => {
           return '/usr/local/bin/caliber\n';
         }
         if (typeof cmd === 'string' && cmd.includes('rev-parse')) {
-          return `${gitDir}\n`;
+          return `${path.join(gitDir, 'hooks')}\n`;
         }
         return '';
       });
@@ -764,6 +764,21 @@ describe('pre-commit block on Windows paths', () => {
     vi.resetModules();
   });
 
+  it('installs into the core.hooksPath directory that git reports (#261)', async () => {
+    fs.mkdirSync(path.join(tmpDir, '.githooks'));
+    process.argv[1] = '/path/to/some/caliber';
+    mockedExecSync.mockImplementation((cmd: string) => {
+      if (typeof cmd === 'string' && cmd.includes('rev-parse')) return '.githooks\n';
+      return '/usr/local/bin/caliber\n';
+    });
+
+    const { installPreCommitHook, isPreCommitHookInstalled } = await import('../hooks.js');
+    installPreCommitHook();
+
+    expect(fs.existsSync(path.join(tmpDir, '.githooks', 'pre-commit'))).toBe(true);
+    expect(isPreCommitHookInstalled()).toBe(true);
+  });
+
   it('normalizes Windows backslashes in caliber path so bash quote-removal does not eat them', async () => {
     // Simulate Windows resolveCaliber result: absolute path with backslashes.
     // Without bashPath() the embedded path becomes `"C:\Users\foo\caliber.cmd"`
@@ -773,7 +788,7 @@ describe('pre-commit block on Windows paths', () => {
     process.argv[1] = '/path/to/some/caliber'; // not npx
     mockedExecSync.mockImplementation((cmd: string) => {
       if (typeof cmd === 'string' && cmd.includes('rev-parse')) {
-        return `${path.join(tmpDir, '.git')}\n`;
+        return `${path.join(tmpDir, '.git', 'hooks')}\n`;
       }
       // resolveCaliber `where caliber` lookup
       return `${winPath}\n`;
@@ -793,7 +808,7 @@ describe('pre-commit block on Windows paths', () => {
     process.argv[1] = '/some/.npm/_npx/abc/node_modules/.bin/caliber';
     mockedExecSync.mockImplementation((cmd: string) => {
       if (typeof cmd === 'string' && cmd.includes('rev-parse')) {
-        return `${path.join(tmpDir, '.git')}\n`;
+        return `${path.join(tmpDir, '.git', 'hooks')}\n`;
       }
       return `${winNpx}\n`;
     });
@@ -880,7 +895,7 @@ describe('pre-commit hook version marker (F-P0-4)', () => {
       if (typeof cmd === 'string' && (cmd.includes('which') || cmd.includes('where'))) {
         return '/usr/local/bin/caliber\n';
       }
-      return `${gitDir}\n`;
+      return `${path.join(gitDir, 'hooks')}\n`;
     });
     return { tmpDir, hooksDir, gitDir };
   }

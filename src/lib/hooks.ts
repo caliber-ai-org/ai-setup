@@ -304,7 +304,7 @@ fi
 if ! git -C "$PROJECT_DIR" rev-parse --git-dir >/dev/null 2>&1; then
   exit 0
 fi
-if grep -q "caliber" "$PROJECT_DIR/.git/hooks/pre-commit" 2>/dev/null; then
+if (cd "$PROJECT_DIR" && grep -q caliber "$(git rev-parse --git-path hooks/pre-commit)") 2>/dev/null; then
   exit 0
 fi
 
@@ -597,12 +597,12 @@ ${PRECOMMIT_END}`;
 
 function getGitHooksDir(): string | null {
   try {
-    const gitDir = execSync('git rev-parse --git-dir', {
+    // --git-path honours core.hooksPath and linked worktrees; --git-dir + "hooks" does not.
+    return execSync('git rev-parse --git-path hooks', {
       encoding: 'utf-8',
       stdio: ['pipe', 'pipe', 'pipe'],
       windowsHide: true,
     }).trim();
-    return path.join(gitDir, 'hooks');
   } catch {
     return null;
   }
