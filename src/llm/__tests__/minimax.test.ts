@@ -97,7 +97,7 @@ describe('MiniMaxProvider', () => {
   it('listModels() returns hardcoded MiniMax models', async () => {
     const provider = new MiniMaxProvider(BASE_CONFIG);
     const models = await provider.listModels();
-    expect(models).toEqual(['MiniMax-M3.1-Flash', 'MiniMax-M3']);
+    expect(models).toEqual(['MiniMax-M3.1-Flash', 'MiniMax-M4', 'MiniMax-M3']);
   });
 
   it('uses the Anthropic adapter for an Anthropic-compatible base URL', () => {

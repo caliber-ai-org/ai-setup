@@ -558,6 +558,7 @@ describe('config', () => {
     });
 
     it('uses the current MiniMax model context windows and preserves legacy budgets', () => {
+      expect(MODEL_CONTEXT_WINDOWS['MiniMax-M4']).toBe(1_000_000);
       expect(MODEL_CONTEXT_WINDOWS['MiniMax-M3.1-Flash']).toBe(1_000_000);
       expect(MODEL_CONTEXT_WINDOWS['MiniMax-M3']).toBe(1_000_000);
       expect(MODEL_CONTEXT_WINDOWS['MiniMax-M2.7']).toBe(204_800);

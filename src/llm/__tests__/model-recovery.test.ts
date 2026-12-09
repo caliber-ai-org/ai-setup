@@ -165,6 +165,7 @@ describe('handleModelNotAvailable', () => {
       message: 'Pick an available model',
       choices: [
         { name: 'MiniMax-M3.1-Flash', value: 'MiniMax-M3.1-Flash' },
+        { name: 'MiniMax-M4', value: 'MiniMax-M4' },
         { name: 'MiniMax-M3', value: 'MiniMax-M3' },
       ],
     });

@@ -27,6 +27,7 @@ export const MODEL_CONTEXT_WINDOWS: Record<string, number> = {
   'gpt-4o-mini': 128_000,
   auto: 200_000,
   'MiniMax-M3.1-Flash': 1_000_000,
+  'MiniMax-M4': 1_000_000,
   'MiniMax-M3': 1_000_000,
   'MiniMax-M2.7': 204_800,
   'MiniMax-M2.7-highspeed': 204_800,

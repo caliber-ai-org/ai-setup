@@ -156,7 +156,7 @@ describe.each(endpoints)('MiniMax wire requests: %s', (endpoint) => {
   it('uses Flash for default and fast calls and lists only current choices', async () => {
     expect(getFastModel()).toBe('MiniMax-M3.1-Flash');
     expect(getMaxPromptTokens()).toBe(300_000);
-    expect(await getProvider().listModels?.()).toEqual(['MiniMax-M3.1-Flash', 'MiniMax-M3']);
+    expect(await getProvider().listModels?.()).toEqual(['MiniMax-M3.1-Flash', 'MiniMax-M4', 'MiniMax-M3']);
     expect(await llmCall({ ...prompt, maxTokens: 123 })).toBe('answer');
     expectRequest(endpoint, 'MiniMax-M3.1-Flash');
     expect(await llmCall({ ...prompt, model: getFastModel(), maxTokens: 123 })).toBe('answer');
@@ -192,7 +192,7 @@ describe.each(endpoints)('MiniMax wire requests: %s', (endpoint) => {
     expectRequest(endpoint, 'MiniMax-M3');
   });
 
-  it.each([undefined, 'MiniMax-M3', 'custom-model'])(
+  it.each([undefined, 'MiniMax-M4', 'MiniMax-M3', 'custom-model'])(
     'streams with model %s and preserves conversation history',
     async (model) => {
       const onText = vi.fn();
